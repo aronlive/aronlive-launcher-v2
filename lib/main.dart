@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:android_intent_plus/android_intent.dart';
 
 void main() {
   runApp(const AronliveApp());
@@ -29,6 +30,24 @@ class AronliveApp extends StatelessWidget {
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
+  Future<void> iniciarMinecraft(BuildContext context) async {
+    try {
+      const intent = AndroidIntent(
+        action: 'android.intent.action.MAIN',
+        category: 'android.intent.category.LAUNCHER',
+        package: 'com.mojang.minecraftpe',
+      );
+
+      await intent.launch();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo abrir Minecraft.'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,39 +81,23 @@ class HomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 30),
-            launcherButton(
-              context,
-              'Iniciar Minecraft',
-              Icons.play_arrow,
-              () => showMessage(context, 'Próximamente: iniciar Minecraft'),
+            FilledButton.icon(
+              onPressed: () => iniciarMinecraft(context),
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('INICIAR MINECRAFT'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1556A0),
+                padding: const EdgeInsets.symmetric(vertical: 20),
+              ),
             ),
-            launcherButton(
-              context,
-              'Addons',
-              Icons.extension,
-              () => showMessage(context, 'Sección de Addons'),
-            ),
-            launcherButton(
-              context,
-              'Mundos',
-              Icons.public,
-              () => showMessage(context, 'Sección de Mundos'),
-            ),
-            launcherButton(
-              context,
-              'Versiones',
-              Icons.layers,
-              () => showMessage(context, 'Sección de Versiones'),
-            ),
-            launcherButton(
-              context,
-              'Ajustes',
-              Icons.settings,
-              () => showMessage(context, 'Sección de Ajustes'),
-            ),
+            const SizedBox(height: 12),
+            menuButton(context, 'Addons', Icons.extension),
+            menuButton(context, 'Mundos', Icons.public),
+            menuButton(context, 'Versiones', Icons.layers),
+            menuButton(context, 'Ajustes', Icons.settings),
             const Spacer(),
             const Text(
-              'ARONLIVE • Versión 0.3.0',
+              'ARONLIVE • Versión 0.4.0',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white54),
             ),
@@ -104,29 +107,22 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget launcherButton(
-    BuildContext context,
-    String text,
-    IconData icon,
-    VoidCallback action,
-  ) {
+  Widget menuButton(BuildContext context, String name, IconData icon) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: FilledButton.icon(
-        onPressed: action,
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Sección $name próximamente')),
+          );
+        },
         icon: Icon(icon),
-        label: Text(text),
+        label: Text(name),
         style: FilledButton.styleFrom(
           backgroundColor: const Color(0xFF1556A0),
-          padding: const EdgeInsets.symmetric(vertical: 17),
+          padding: const EdgeInsets.symmetric(vertical: 15),
         ),
       ),
     );
   }
-}
-
-void showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message)),
-  );
 }
